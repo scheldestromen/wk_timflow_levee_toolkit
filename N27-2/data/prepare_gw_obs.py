@@ -22,63 +22,25 @@ path_pkl = folder_pkl + \
 oc = hpd.read_pickle(path_pkl)
 logging.info(f"Observation data loaded from pickle, {len(oc)} entries.")
 
-# save to json
+# make new colum 'region', split index by _, take first part
+oc['region_script'] = oc.index.str.split('_').str[0]
+
+# make new column 'dp_script', split index by _, take second part. Remove dp and convert - to decimal sign
+oc['dp_script'] = oc.index.str.split(
+    '_').str[1].str.replace('dp', '').str.replace('-', '.')
+
+# make new column 'position_script', split index by _, take third part
+oc['position_script'] = oc.index.str.split('_').str[2]
+
+fig, ax = plt.subplots(1, figsize=(15, 6))
+for index, row in oc.iterrows():
+    row.obs.gwl_mnap.plot(
+        ax=ax,
+        label=index
+    )
+plt.show()
+
+# export to json
 pf.export_oc_to_json(oc, folder_json + '\\', export_prefix='N27-2_')
-
-if 0:
-
-    # make new colum 'region', split index by _, take first part
-    # oc['region_script'] = oc.index.str.split('_').str[0]
-    # oc = oc.add_meta_to_df('region_script')
-    all_rows = []
-    for index, row in oc.iterrows():
-        row['region_script'] = index.split('_')[0]
-        row['dp_script'] = index.split(
-            '_')[1].replace('dp', '').replace('-', '.')
-        row['position_script'] = index.split('_')[2]
-
-        o = hpd.GroundwaterObs(row.obs)
-
-        all_rows.append(o)
-
-    oc_new = hpd.ObsCollection(all_rows)
-
-    META_DATA_KEYS = [
-        "region",
-        "dp",
-        "position",
-        "position_short",
-        "ref_distance",
-        "distance_to_ref",
-        "filter_letter",
-        "tube_bottom",
-        "traject",
-        "timeseries_id",
-        "in_analysis",
-        "remark_obs",
-        "raai_plot",
-        "plot_dp",
-        "plot_x",
-        "region_script",
-        "dp_script",
-        "position_script"
-    ]
-
-    for key in META_DATA_KEYS:
-        oc_new = oc_new.add_meta_to_df(key)
-
-    if 0:
-        fig, ax = plt.subplots(1, figsize=(15, 6))
-        for index, row in oc_new.iterrows():
-            row.obs.gwl_mnap.plot(
-                ax=ax,
-                label=index
-            )
-        plt.show()
-
-    if 1:
-        # export to json
-        pf.export_oc_to_json(oc_new, folder_json + '\\',
-                             export_prefix='N27-2_')
 
 print('last line')
